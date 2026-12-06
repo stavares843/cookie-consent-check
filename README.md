@@ -54,8 +54,10 @@ data protection officer for that.
 ## Install
 
 ```sh
-npm install --save-dev cookie-consent-check
+npm install --save-dev github:stavares843/cookie-consent-check
 ```
+
+Not on npm yet: the first npm release is on December 8, 2026.
 
 `@playwright/test` and `cypress` are optional peer dependencies: install the
 one you use. Node 20 or later.
