@@ -125,9 +125,11 @@ namespace cookieConsentPlaywright {
   export async function trackerReport(page: Page, options: ReportOptions = {}): Promise<report.TrackerReport> {
     const w = watches.get(page);
     const settle = options.settle === undefined ? 500 : options.settle;
-    if (w && settle !== false) {
-      const until = Date.now() + 5000;
-      while (Date.now() - w.lastRequest < settle && Date.now() < until) await sleep(50);
+    if (settle !== false) {
+      // Request events reach Node late, so wait the full quiet period from now as well as from the last request.
+      const began = Date.now();
+      const until = began + 5000;
+      while ((Date.now() - began < settle || (w && Date.now() - w.lastRequest < settle)) && Date.now() < until) await sleep(50);
     }
     const key = (c: { name: string; domain: string }) => c.name + '\u0000' + c.domain;
     const skey = (s: { key: string; area: string }) => s.area + '\u0000' + s.key;
@@ -305,7 +307,7 @@ namespace cookieConsentPlaywright {
       const req = route.request();
       if (vendors.vendorForUrl(req.url(), options.vendors)) {
         const script = req.resourceType() === 'script';
-        await route.fulfill({ status: script ? 200 : 204, contentType: script ? 'text/javascript' : 'text/plain', body: '' });
+        await route.fulfill({ status: script ? 200 : 204, contentType: script ? 'text/javascript' : 'text/plain', headers: { 'access-control-allow-origin': '*' }, body: '' });
         return;
       }
       if (options.offline) {
