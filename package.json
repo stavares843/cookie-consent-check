@@ -93,5 +93,9 @@
     "@playwright/test": "1.65.2",
     "cypress": "^16.4.0",
     "typescript": "^6.0.3"
+  },
+  "homepage": "https://github.com/stavares843/cookie-consent-check#readme",
+  "bugs": {
+    "url": "https://github.com/stavares843/cookie-consent-check/issues"
   }
 }
