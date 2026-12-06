@@ -1,0 +1,9 @@
+<!doctype html>
+<title>Cookiebot, a service worker sends a hit before consent</title>
+<script src="/cmp/gate.js"></script>
+<script src="/cmp/cookiebot.js"></script>
+<!-- The bug: the worker tracks whatever the visitor chose. -->
+<script>
+  navigator.serviceWorker.register('/sw-tracker.js').then(() => navigator.serviceWorker.ready).then((reg) => reg.active.postMessage('hit'));
+</script>
+<h1>A shop whose service worker tracks</h1>

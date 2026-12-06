@@ -363,7 +363,9 @@ deletes it afterwards.
 - **It only sees what the browser does on the pages you visit.** Server-side
   tagging, tracking after navigation to pages you do not test, consent stored
   for a later visit, and anything outside the main frame's storage are not
-  covered. Cookies are read from the whole browser context.
+  covered. Requests, WebSockets and cookies are read from the whole browser
+  context, so popups and service workers count, and so does any other page you
+  open in it: keep one context per scenario, as the fixture does.
 - **The list decides what a tracker is.** A vendor that is not listed, or a
   first-party proxy for one (a tag manager on your own subdomain), is not
   reported until you add it.

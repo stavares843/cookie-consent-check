@@ -93,7 +93,7 @@ namespace cookieConsentPlaywright {
     actions?: ConsentActions;
   }
 
-  /** Starts recording requests for `page`. Call before `page.goto`; the `consent` fixture does it for you. */
+  /** Starts recording requests in `page`'s browser context. Call before `page.goto`; the `consent` fixture does it for you. */
   export function watchTrackers(page: Page): void {
     if (watches.has(page)) return;
     const w: Watch = {
@@ -109,9 +109,13 @@ namespace cookieConsentPlaywright {
       },
     };
     watches.set(page, w);
-    page.on('request', (req: Request) => w.record(req.url(), req.method(), req.resourceType()));
+    // The whole context is one visitor: popups and service workers count, as its cookies do.
+    const context = page.context();
+    context.on('request', (req: Request) => w.record(req.url(), req.method(), req.resourceType()));
     // A socket answered by routeWebSocket (as stubTrackers does) fires no event; stubTrackers records it instead.
-    page.on('websocket', (ws) => w.record(ws.url(), 'GET', 'websocket'));
+    const sockets = (p: Page) => p.on('websocket', (ws) => w.record(ws.url(), 'GET', 'websocket'));
+    context.pages().forEach(sockets);
+    context.on('page', sockets);
   }
 
   /** Splits what follows into the `after` phase. Snapshots cookies and storage first. */
@@ -314,7 +318,7 @@ namespace cookieConsentPlaywright {
     const blocked = { code: 1008, reason: 'blocked by cookie-consent-check' };
     await target.routeWebSocket(/.*/, (ws) => {
       if (vendors.vendorForUrl(ws.url(), options.vendors)) {
-        const pages = 'pages' in target ? target.pages() : [target];
+        const pages = ('pages' in target ? target : target.context()).pages();
         for (const p of pages) watches.get(p)?.record(ws.url(), 'GET', 'websocket');
         void ws.close(blocked);
         return;

@@ -1,0 +1,7 @@
+<!doctype html>
+<title>Cookiebot, a popup fires the pixel before consent</title>
+<script src="/cmp/gate.js"></script>
+<script src="/cmp/cookiebot.js"></script>
+<!-- The bug: the popup page loads the pixel outside the consent gate. -->
+<script>window.open('/pixel-popup', 'promo', 'popup');</script>
+<h1>A shop with a promo popup</h1>
