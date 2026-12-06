@@ -20,6 +20,16 @@ Options:
   --json             print the reports as JSON
   -h, --help         show this help`;
 
+const OPTIONS = {
+  cmp: { type: 'string', default: 'auto' },
+  accept: { type: 'string', multiple: true, default: [] },
+  timeout: { type: 'string', default: '10000' },
+  'stub-trackers': { type: 'boolean', default: false },
+  offline: { type: 'boolean', default: false },
+  json: { type: 'boolean', default: false },
+  help: { type: 'boolean', short: 'h', default: false },
+};
+
 function isHttpUrl(s) {
   try {
     return ['http:', 'https:'].includes(new URL(s).protocol);
@@ -34,18 +44,13 @@ function usageError(message) {
 }
 
 async function main() {
-  const { values, positionals } = parseArgs({
-    allowPositionals: true,
-    options: {
-      cmp: { type: 'string', default: 'auto' },
-      accept: { type: 'string', multiple: true, default: [] },
-      timeout: { type: 'string', default: '10000' },
-      'stub-trackers': { type: 'boolean', default: false },
-      offline: { type: 'boolean', default: false },
-      json: { type: 'boolean', default: false },
-      help: { type: 'boolean', short: 'h', default: false },
-    },
-  });
+  let parsed;
+  try {
+    parsed = parseArgs({ allowPositionals: true, options: OPTIONS });
+  } catch (e) {
+    return usageError(e.message);
+  }
+  const { values, positionals } = parsed;
   if (values.help || positionals.length !== 1) {
     console.log(USAGE);
     return values.help ? 0 : 2;

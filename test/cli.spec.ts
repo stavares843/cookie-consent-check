@@ -49,6 +49,7 @@ test('usage on a missing URL', async () => {
 const BAD_ARGUMENTS: [string[], string][] = [
   [['--timeout', 'abc'], '--timeout must be a whole number of milliseconds, not "abc"'],
   [['--cmp', 'quantcast'], '--cmp must be auto or one of usercentrics, onetrust, cookiebot, tcf, not "quantcast"'],
+  [['--bogus'], "Unknown option '--bogus'"],
 ];
 
 for (const [args, message] of BAD_ARGUMENTS) {
