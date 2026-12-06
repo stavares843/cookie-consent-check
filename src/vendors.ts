@@ -219,7 +219,7 @@ function hostMatches(pattern: string, host: string, path: string): boolean {
   return !p || path === p || path.startsWith(p.endsWith('/') ? p : p + '/') || path.startsWith(p + '?');
 }
 
-/** The vendor a request URL belongs to, or null. Non-http URLs never match. */
+/** The vendor a request or WebSocket URL belongs to, or null. Other schemes never match. */
 export function vendorForUrl(url: string, vendors: Vendor[] = DEFAULT_VENDORS): Vendor | null {
   let u: URL;
   try {
@@ -227,7 +227,7 @@ export function vendorForUrl(url: string, vendors: Vendor[] = DEFAULT_VENDORS): 
   } catch {
     return null;
   }
-  if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+  if (!['http:', 'https:', 'ws:', 'wss:'].includes(u.protocol)) return null;
   // `www.google-analytics.com.` is the same host to DNS and the browser.
   const host = u.hostname.toLowerCase().replace(/\.+$/, '');
   let best: Vendor | null = null;

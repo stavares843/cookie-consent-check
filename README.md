@@ -142,9 +142,10 @@ To add the fixture to a `test` you have already extended, use
 ### Keeping tests offline
 
 `stubTrackers(pageOrContext, { offline? })` answers every request to a known
-tracker host with an empty response, so nothing reaches the vendors and the
-report still records the attempt. With `offline: true`, every other request
-not to localhost is aborted.
+tracker host with an empty response and closes every WebSocket to one, so
+nothing reaches the vendors and the report still records the attempt. With
+`offline: true`, every other request and WebSocket not to localhost is
+blocked. Sockets need Playwright 1.48 or later.
 
 ## Per CMP
 
@@ -246,7 +247,8 @@ it('accepts statistics only', () => {
 ```
 
 `cy.trackerReport()` yields the report. `cy.watchTrackers` uses `cy.intercept`
-on the tracker hosts. Cypress calls the most recently defined matching
+on the tracker hosts, which does not see WebSockets; the Playwright watcher
+does. Cypress calls the most recently defined matching
 intercept first, so define your own stubs for those hosts before
 `cy.watchTrackers()`. The TCF path has no `actions` option in Cypress: make the
 choice in the UI with your own commands. Cookies are read with
@@ -393,6 +395,8 @@ reference anything outside that function.
 Every test is offline: `test/helpers.ts` routes the tracker hosts the fixture
 pages use to fake scripts in `test/site/public/trackers`, answers any other
 outside host with an empty 204, and lets only `127.0.0.1` reach a real server.
+The test browser also resolves no hostname, so a request or socket that slips
+past the routes fails instead of leaving the machine.
 The stub CMPs are in `test/site/public/cmp`. `test/types.spec.ts` type-checks
 ESM and CommonJS consumers under `module` `node16` and `nodenext`, and the
 Cypress smoke spec against the command declarations, without the Cypress

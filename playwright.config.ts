@@ -15,5 +15,11 @@ export default defineConfig({
     env: { PORT: String(PORT) },
     reuseExistingServer: !process.env.CI,
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      // No hostname resolves, so a request or socket that slips past the routes still reaches no real host.
+      use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] } },
+    },
+  ],
 });

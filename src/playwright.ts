@@ -12,6 +12,7 @@ interface Watch {
   choice: report.Choice | null;
   cookiesAtChoice: report.RawCookie[] | null;
   storageAtChoice: report.RawStorage[] | null;
+  record(url: string, method: string, resourceType: string): void;
 }
 
 const watches = new WeakMap<Page, Watch>();
@@ -95,18 +96,22 @@ namespace cookieConsentPlaywright {
   /** Starts recording requests for `page`. Call before `page.goto`; the `consent` fixture does it for you. */
   export function watchTrackers(page: Page): void {
     if (watches.has(page)) return;
-    const w: Watch = { start: Date.now(), lastRequest: Date.now(), requests: [], choice: null, cookiesAtChoice: null, storageAtChoice: null };
+    const w: Watch = {
+      start: Date.now(),
+      lastRequest: Date.now(),
+      requests: [],
+      choice: null,
+      cookiesAtChoice: null,
+      storageAtChoice: null,
+      record(url, method, resourceType) {
+        w.lastRequest = Date.now();
+        w.requests.push({ url, method, resourceType, time: Date.now() - w.start, phase: w.choice ? 'after' : 'before' });
+      },
+    };
     watches.set(page, w);
-    page.on('request', (req: Request) => {
-      w.lastRequest = Date.now();
-      w.requests.push({
-        url: req.url(),
-        method: req.method(),
-        resourceType: req.resourceType(),
-        time: Date.now() - w.start,
-        phase: w.choice ? 'after' : 'before',
-      });
-    });
+    page.on('request', (req: Request) => w.record(req.url(), req.method(), req.resourceType()));
+    // A socket answered by routeWebSocket (as stubTrackers does) fires no event; stubTrackers records it instead.
+    page.on('websocket', (ws) => w.record(ws.url(), 'GET', 'websocket'));
   }
 
   /** Splits what follows into the `after` phase. Snapshots cookies and storage first. */
@@ -290,6 +295,7 @@ namespace cookieConsentPlaywright {
 
   /** Answers tracker requests with an empty response; `offline` also aborts every other non-localhost request. */
   export async function stubTrackers(target: Page | BrowserContext, options: { vendors?: Vendor[]; offline?: boolean } = {}): Promise<void> {
+    const local = (url: string) => ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname);
     await target.route('**/*', async (route: Route) => {
       const req = route.request();
       if (vendors.vendorForUrl(req.url(), options.vendors)) {
@@ -297,14 +303,24 @@ namespace cookieConsentPlaywright {
         await route.fulfill({ status: script ? 200 : 204, contentType: script ? 'text/javascript' : 'text/plain', headers: { 'access-control-allow-origin': '*' }, body: '' });
         return;
       }
-      if (options.offline) {
-        const host = new URL(req.url()).hostname;
-        if (host !== 'localhost' && host !== '127.0.0.1' && host !== '[::1]' && !req.url().startsWith('data:')) {
-          await route.abort('blockedbyclient');
-          return;
-        }
+      if (options.offline && !local(req.url()) && !req.url().startsWith('data:')) {
+        await route.abort('blockedbyclient');
+        return;
       }
       await route.fallback();
+    });
+    // routeWebSocket arrived in Playwright 1.48; older versions leave sockets alone.
+    if (typeof target.routeWebSocket !== 'function') return;
+    const blocked = { code: 1008, reason: 'blocked by cookie-consent-check' };
+    await target.routeWebSocket(/.*/, (ws) => {
+      if (vendors.vendorForUrl(ws.url(), options.vendors)) {
+        const pages = 'pages' in target ? target.pages() : [target];
+        for (const p of pages) watches.get(p)?.record(ws.url(), 'GET', 'websocket');
+        void ws.close(blocked);
+        return;
+      }
+      if (options.offline && !local(ws.url())) void ws.close(blocked);
+      else ws.connectToServer();
     });
   }
 

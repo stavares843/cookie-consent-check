@@ -1,0 +1,7 @@
+<!doctype html>
+<title>Cookiebot, a session recorder opens its WebSocket before consent</title>
+<script src="/cmp/gate.js"></script>
+<script src="/cmp/cookiebot.js"></script>
+<!-- The bug: the recorder's socket is opened outside the consent gate. -->
+<script>new WebSocket('wss://ws.hotjar.com/api/v2/client/ws');</script>
+<h1>A shop whose recorder connects on load</h1>
