@@ -82,3 +82,18 @@ test('trackerReport and expectNoTrackers read requests, cookies and storage', as
     delete (globalThis as any).cy;
   }
 });
+
+test('waitForCmp times out when the CMP readiness never settles', async () => {
+  const { registerConsentCommands } = require('cookie-consent-check/cypress');
+  const Cy = fakeCypress();
+  registerConsentCommands(Cy);
+  const win = { __ucCmp: { isInitialized: () => new Promise(() => {}) } };
+  (globalThis as any).cy = { window: () => chain(win) };
+  try {
+    let pending: Promise<unknown> | undefined;
+    Cy.commands.waitForCmp({ timeout: 200 }).then((p: Promise<unknown>) => (pending = p));
+    await expect(pending!).rejects.toThrow('no CMP API ready after 200ms (found: usercentrics)');
+  } finally {
+    delete (globalThis as any).cy;
+  }
+});

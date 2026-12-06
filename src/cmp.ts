@@ -11,6 +11,13 @@ export interface CmpCallArgs {
 /** The CMPs the adapters know, in the order `auto` tries them. TCF goes last: the others implement it too. */
 export const CMP_NAMES: CmpName[] = ['usercentrics', 'onetrust', 'cookiebot', 'tcf'];
 
+/** `p`'s value, or `fallback` once `ms` have passed without it settling. */
+export function within<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<T>((resolve) => (timer = setTimeout(() => resolve(fallback), Math.max(0, ms))));
+  return Promise.race([p, late]).finally(() => clearTimeout(timer));
+}
+
 /** Drives a CMP through its JavaScript API; self-contained so it can be serialised into the page. */
 export async function cmpCall(args: CmpCallArgs, win?: Window): Promise<unknown> {
   const w = (win || window) as any;

@@ -1,0 +1,5 @@
+<!doctype html>
+<title>Usercentrics V3 loader whose CMP never initialises</title>
+<!-- The global exists, but isInitialized never settles, as when the CMP bundle fails to load. -->
+<script>window.__ucCmp = { isInitialized: () => new Promise(() => {}) };</script>
+<h1>A shop whose CMP never starts</h1>

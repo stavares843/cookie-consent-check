@@ -90,7 +90,7 @@ namespace cookieConsentCypress {
           const found = (await cmp.cmpCall({ op: 'detect' }, win)) as cmp.CmpName[];
           const order = o.cmp && o.cmp !== 'auto' ? [o.cmp] : found;
           for (const name of order) {
-            if (found.indexOf(name) !== -1 && (await cmp.cmpCall({ op: 'ready', cmp: name }, win))) {
+            if (found.indexOf(name) !== -1 && (await cmp.within(cmp.cmpCall({ op: 'ready', cmp: name }, win), until - Date.now(), false))) {
               if (w) w.cmp = name;
               Cy.log({ name: 'waitForCmp', message: name });
               return name;

@@ -205,7 +205,8 @@ namespace cookieConsentPlaywright {
         try {
           found = (await call(this.page, { op: 'detect' })) as string[];
           for (const name of (wanted || found) as cmp.CmpName[]) {
-            if (found.indexOf(name) !== -1 && (await call(this.page, { op: 'ready', cmp: name }))) {
+            // A CMP whose readiness promise never settles must not outlast the timeout.
+            if (found.indexOf(name) !== -1 && (await cmp.within(call(this.page, { op: 'ready', cmp: name }), until - Date.now(), false))) {
               this.cmp = name;
               return name;
             }

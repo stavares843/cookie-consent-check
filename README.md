@@ -90,7 +90,9 @@ test('accepting analytics loads only Google Analytics', async ({ page, consent }
 ```
 
 - `consent.waitForCmp({ timeout? })` waits until a CMP API is ready and
-  returns its name. The choice methods call it for you.
+  returns its name. The choice methods call it for you. When none is ready in
+  time, including one whose readiness call never answers, it fails with the
+  CMPs it found on the page.
 - `consent.denyAll()`, `consent.acceptAll()`, `consent.accept(...services)`
   make the choice through the CMP API. `accept` consents to the given services
   **and nothing else**: it denies everything first.
