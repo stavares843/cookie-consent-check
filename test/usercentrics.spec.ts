@@ -42,6 +42,14 @@ test.describe('Usercentrics V3 (__ucCmp)', () => {
     });
   });
 
+  test('accepting one service turns off the ones preselected in the CMP', async ({ page, consent }) => {
+    await page.addInitScript(() => ((window as unknown as { UC_PRESELECTED: string[] }).UC_PRESELECTED = ['svc-hotjar', 'svc-meta']));
+    await page.goto('/uc-v3');
+    await consent.accept('Google Analytics');
+    const report = await consent.expectNoTrackers({ allow: GA });
+    expect(ids(report, 'after')).toEqual(GA);
+  });
+
   test('accept by service id works too', async ({ page, consent }) => {
     await page.goto('/uc-v3');
     await consent.accept('svc-meta');

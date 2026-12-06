@@ -1,7 +1,9 @@
 // A stand-in for the Usercentrics V3 window.__ucCmp API, with the documented method names.
 (function () {
   const services = window.UC_SERVICES || [];
+  // UC_PRESELECTED: service ids switched on in the CMP before any choice.
   const pending = {};
+  for (const id of window.UC_PRESELECTED || []) pending[id] = true;
   const saved = {};
   let ready = false;
   const settle = () => new Promise((r) => setTimeout(r, 5));
