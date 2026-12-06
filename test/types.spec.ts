@@ -3,16 +3,23 @@ import { test, expect } from '@playwright/test';
 import path = require('node:path');
 import { execFileSync } from 'node:child_process';
 
+function tsc(project: string): string {
+  try {
+    execFileSync(process.execPath, [require.resolve('typescript/bin/tsc'), '-p', project], { encoding: 'utf8', stdio: 'pipe' });
+    return '';
+  } catch (e) {
+    const err = e as { stdout?: string; stderr?: string };
+    return String(err.stdout || '') + String(err.stderr || '');
+  }
+}
+
 for (const mode of ['node16', 'nodenext']) {
   test(`types resolve for ESM and CommonJS consumers under module ${mode}`, () => {
-    const tsc = require.resolve('typescript/bin/tsc');
-    let out = '';
-    try {
-      execFileSync(process.execPath, [tsc, '-p', path.join(__dirname, 'types', `tsconfig.${mode}.json`)], { encoding: 'utf8', stdio: 'pipe' });
-    } catch (e) {
-      const err = e as { stdout?: string; stderr?: string };
-      out = String(err.stdout || '') + String(err.stderr || '');
-    }
-    expect(out).toBe('');
+    expect(tsc(path.join(__dirname, 'types', `tsconfig.${mode}.json`))).toBe('');
   });
 }
+
+// The Cypress binary is not needed for this: only its npm package's types.
+test('the Cypress smoke spec type-checks against the command declarations', () => {
+  expect(tsc(path.join(__dirname, 'cypress', 'tsconfig.json'))).toBe('');
+});
