@@ -156,11 +156,7 @@ namespace cookieConsentPlaywright {
     return report.buildReport({ url: page.url(), choice: w ? w.choice : null, requests, cookies, storage }, options.vendors);
   }
 
-  /**
-   * Fails when any tracker was active before the consent choice, or when a
-   * vendor not in `allow` was active after it. The error message holds the
-   * report; `err.report` holds the structured one.
-   */
+  /** Fails on any tracker before the choice, or one not in `allow` after it; `err.report` holds the report. */
   export async function expectNoTrackers(page: Page, options: ExpectOptions = {}): Promise<report.TrackerReport> {
     const rep = await trackerReport(page, options);
     const violations = report.findViolations(rep, options);
@@ -228,12 +224,7 @@ namespace cookieConsentPlaywright {
       return this.choose('denyAll');
     }
 
-    /**
-     * Consents to these services and nothing else: service names or ids for
-     * Usercentrics, category ids such as `C0002` for OneTrust (`host:<id>`
-     * and `vendor:<id>` for the other group types), and `preferences`,
-     * `statistics` or `marketing` for Cookiebot.
-     */
+    /** Consents to these services and nothing else; what a service is depends on the CMP (see the README). */
     accept(...services: string[]): Promise<void> {
       if (!services.length) throw new Error('cookie-consent-check: accept() needs at least one service');
       return this.choose('accept', services);
@@ -297,11 +288,7 @@ namespace cookieConsentPlaywright {
   /** `test` from `@playwright/test` with the `consent` fixture. */
   export const test = withConsent((require('@playwright/test') as typeof import('@playwright/test')).test);
 
-  /**
-   * Answers every tracker request with an empty response, so nothing reaches
-   * the vendors. Other requests go on to your routes or the network, unless
-   * `offline` is set, which aborts every request not to localhost.
-   */
+  /** Answers tracker requests with an empty response; `offline` also aborts every other non-localhost request. */
   export async function stubTrackers(target: Page | BrowserContext, options: { vendors?: Vendor[]; offline?: boolean } = {}): Promise<void> {
     await target.route('**/*', async (route: Route) => {
       const req = route.request();

@@ -55,10 +55,7 @@ namespace cookieConsentCypress {
     settle?: number;
   }
 
-  /**
-   * Adds `cy.watchTrackers`, `cy.waitForCmp`, `cy.consent`, `cy.trackerReport`
-   * and `cy.expectNoTrackers`. Runs on load inside Cypress; exported to register explicitly.
-   */
+  /** Adds the five `cy` commands; runs on load inside Cypress, exported to register explicitly. */
   export function registerConsentCommands(Cy: Cypress.Cypress): void {
     let w: CyWatch | null = null;
     const current = (): CyWatch => {

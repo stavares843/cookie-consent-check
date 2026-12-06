@@ -5,10 +5,7 @@ export interface Vendor {
   id: string;
   name: string;
   category: VendorCategory;
-  /**
-   * Request hosts. `example.com` matches the host and every subdomain;
-   * `example.com/path` also requires the URL path to start with `/path`.
-   */
+  /** `example.com` matches it and every subdomain; `example.com/path` also needs the path. */
   hosts: string[];
   /** Cookie names. `*` matches any run of characters. */
   cookies?: string[];
@@ -16,12 +13,7 @@ export interface Vendor {
   storage?: string[];
 }
 
-/**
- * The bundled list, written for this package from the vendors' public tag and
- * cookie documentation. It names the hosts a tag loads from or sends to and the
- * first-party cookies and storage keys it sets; third-party cookies on the
- * vendor's own domain are matched through the request host instead.
- */
+/** The bundled list, written for this package from the vendors' public tag and cookie docs. */
 export const DEFAULT_VENDORS: Vendor[] = [
   {
     id: 'google-analytics',

@@ -11,11 +11,7 @@ export interface CmpCallArgs {
 /** The CMPs the adapters know, in the order `auto` tries them. TCF goes last: the others implement it too. */
 export const CMP_NAMES: CmpName[] = ['usercentrics', 'onetrust', 'cookiebot', 'tcf'];
 
-/**
- * Drives a consent platform through its documented JavaScript API, in the
- * page. Self-contained, so Playwright can serialise it into the page and
- * Cypress can call it with the application window.
- */
+/** Drives a CMP through its JavaScript API; self-contained so it can be serialised into the page. */
 export async function cmpCall(args: CmpCallArgs, win?: Window): Promise<unknown> {
   const w = (win || window) as any;
   const services = args.services || [];
