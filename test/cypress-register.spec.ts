@@ -119,3 +119,20 @@ test('a new test starts with no watch, so a forgotten watchTrackers is reported'
     delete (globalThis as any).cy;
   }
 });
+
+test('consent accept with no services is refused before anything is sent', () => {
+  const { registerConsentCommands } = require('cookie-consent-check/cypress');
+  const Cy = fakeCypress();
+  registerConsentCommands(Cy);
+  const calls: unknown[] = [];
+  const win = { Cookiebot: { consent: {}, submitCustomConsent: (...a: unknown[]) => calls.push(a) }, localStorage: { length: 0 }, sessionStorage: { length: 0 } };
+  (globalThis as any).cy = { intercept: () => undefined, wrap: (v: unknown) => chain(v), getAllCookies: () => chain([]), window: () => chain(win) };
+  try {
+    Cy.commands.watchTrackers();
+    (globalThis as any).cy.waitForCmp = () => chain('cookiebot');
+    expect(() => Cy.commands.consent('accept', [])).toThrow('accept needs at least one service');
+    expect(calls).toEqual([]);
+  } finally {
+    delete (globalThis as any).cy;
+  }
+});

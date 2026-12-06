@@ -107,6 +107,7 @@ namespace cookieConsentCypress {
     });
 
     Cy.Commands.add('consent', (action: report.ChoiceAction, services?: string[]) => {
+      if (action === 'accept' && !(services && services.length)) throw new Error('cookie-consent-check: consent accept needs at least one service');
       const state = current();
       const pick = state.cmp ? cy.wrap(state.cmp, { log: false }) : cy.waitForCmp();
       return pick.then((name) => {
