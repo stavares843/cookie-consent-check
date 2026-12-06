@@ -6,7 +6,15 @@ type Fn = (...args: any[]) => any;
 function fakeCypress() {
   const commands: Record<string, Fn> = {};
   const logs: unknown[] = [];
-  return { commands, logs, Commands: { add: (name: string, fn: Fn) => (commands[name] = fn) }, log: (entry: unknown) => logs.push(entry) };
+  const events: Record<string, Fn> = {};
+  return {
+    commands,
+    logs,
+    events,
+    Commands: { add: (name: string, fn: Fn) => (commands[name] = fn) },
+    log: (entry: unknown) => logs.push(entry),
+    on: (event: string, fn: Fn) => (events[event] = fn),
+  };
 }
 
 // A synchronous chainable stand-in: a callback returning a chain continues that chain.
@@ -93,6 +101,20 @@ test('waitForCmp times out when the CMP readiness never settles', async () => {
     let pending: Promise<unknown> | undefined;
     Cy.commands.waitForCmp({ timeout: 200 }).then((p: Promise<unknown>) => (pending = p));
     await expect(pending!).rejects.toThrow('no CMP API ready after 200ms (found: usercentrics)');
+  } finally {
+    delete (globalThis as any).cy;
+  }
+});
+
+test('a new test starts with no watch, so a forgotten watchTrackers is reported', () => {
+  const { registerConsentCommands } = require('cookie-consent-check/cypress');
+  const Cy = fakeCypress();
+  registerConsentCommands(Cy);
+  (globalThis as any).cy = { intercept: () => undefined };
+  try {
+    Cy.commands.watchTrackers();
+    Cy.events['test:before:run']();
+    expect(() => Cy.commands.trackerReport({ settle: 0 })).toThrow('call cy.watchTrackers() before cy.visit()');
   } finally {
     delete (globalThis as any).cy;
   }

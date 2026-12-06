@@ -248,7 +248,8 @@ it('accepts statistics only', () => {
 });
 ```
 
-`cy.trackerReport()` yields the report. `cy.watchTrackers` uses `cy.intercept`
+Each test starts unwatched, so `cy.watchTrackers()` belongs in `beforeEach`;
+the other commands fail without it. `cy.trackerReport()` yields the report. `cy.watchTrackers` uses `cy.intercept`
 on the tracker hosts, which does not see WebSockets; the Playwright watcher
 does. Cypress calls the most recently defined matching
 intercept first, so define your own stubs for those hosts before

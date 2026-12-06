@@ -62,6 +62,10 @@ namespace cookieConsentCypress {
       if (!w) throw new Error('cookie-consent-check: call cy.watchTrackers() before cy.visit()');
       return w;
     };
+    // Each test watches afresh: a forgotten watchTrackers must not report the previous test's hits.
+    Cy.on('test:before:run', () => {
+      w = null;
+    });
 
     Cy.Commands.add('watchTrackers', (options?: WatchOptions) => {
       const o = options || {};
