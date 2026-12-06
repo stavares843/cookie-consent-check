@@ -11,7 +11,10 @@ beforeEach(() => {
   // Handlers defined later run first: the watcher records, then a stub answers, so nothing leaves the machine.
   cy.intercept({ hostname: /^(?!127\.0\.0\.1$|localhost$)/ }, (req) => req.reply({ statusCode: 204, body: '' }));
   for (const [hostname, file] of FAKES) {
-    cy.intercept({ hostname }, { fixture: file, headers: { 'content-type': 'text/javascript' } });
+    // A .js fixture is evaluated as an object, so the script is read as text instead.
+    cy.readFile(`test/site/public/trackers/${file}`).then((body: string) => {
+      cy.intercept({ hostname }, { body, headers: { 'content-type': 'text/javascript' } });
+    });
   }
   cy.watchTrackers();
 });
