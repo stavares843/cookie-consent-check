@@ -16,7 +16,7 @@ Options:
   --accept <svc>     also run "accept only <svc>" (repeatable; comma-separate several in one run)
   --timeout <ms>     how long to wait for the CMP API (default 10000)
   --stub-trackers    answer tracker requests with an empty response
-  --offline          stub trackers and abort every other request not to localhost
+  --offline          stub trackers and block every other request or socket not to localhost
   --json             print the reports as JSON
   -h, --help         show this help`;
 
