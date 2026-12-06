@@ -3,6 +3,8 @@
 Playwright (and Cypress) helpers that prove a site's cookie consent does what
 the banner says:
 
+![Terminal animation of cookie-consent-check running](https://raw.githubusercontent.com/stavares843/cookie-consent-check/main/docs/cookie-consent-check.gif)
+
 1. **Before any choice**, no tracker requests are made, and no tracking cookies
    or localStorage/sessionStorage entries are set.
 2. **After "deny all"**, trackers still never load.
