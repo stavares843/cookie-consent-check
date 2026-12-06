@@ -129,6 +129,53 @@ export function findViolations(report: TrackerReport, options: CheckOptions = {}
   return out;
 }
 
+type StorageKey = Omit<RawStorage, 'phase'>;
+type CookieKey = Omit<RawCookie, 'phase'>;
+
+/** localStorage and sessionStorage keys of `win`; self-contained so it can be serialised into the page. */
+export function readStorage(win?: Window): StorageKey[] {
+  const w = win || window;
+  const out: StorageKey[] = [];
+  for (const area of ['localStorage', 'sessionStorage'] as const) {
+    try {
+      const s = w[area];
+      for (let i = 0; i < s.length; i++) out.push({ key: s.key(i) as string, area });
+    } catch {
+      // Storage can be disabled or blocked for opaque origins.
+    }
+  }
+  return out;
+}
+
+/** Cookies and storage keys by phase: what existed at the choice is `before`, anything new since is `after`. */
+export function splitAtChoice(
+  atChoice: { cookies: RawCookie[]; storage: RawStorage[] } | null,
+  now: { cookies: CookieKey[]; storage: StorageKey[] },
+): { cookies: RawCookie[]; storage: RawStorage[] } {
+  if (!atChoice) {
+    return { cookies: now.cookies.map((c) => ({ ...c, phase: 'before' })), storage: now.storage.map((s) => ({ ...s, phase: 'before' })) };
+  }
+  const ckey = (c: CookieKey) => c.name + '\u0000' + c.domain;
+  const skey = (s: StorageKey) => s.area + '\u0000' + s.key;
+  const seenC = new Set(atChoice.cookies.map(ckey));
+  const seenS = new Set(atChoice.storage.map(skey));
+  return {
+    cookies: atChoice.cookies.concat(now.cookies.filter((c) => !seenC.has(ckey(c))).map((c) => ({ ...c, phase: 'after' }))),
+    storage: atChoice.storage.concat(now.storage.filter((s) => !seenS.has(skey(s))).map((s) => ({ ...s, phase: 'after' }))),
+  };
+}
+
+/** The error `expectNoTrackers` throws: the violations, then the full report. */
+export function violationError(rep: TrackerReport, violations: Violation[], options: CheckOptions): Error & { report: TrackerReport; violations: Violation[] } {
+  const n = violations.length;
+  const err = new Error(
+    `cookie-consent-check: ${n} consent violation${n === 1 ? '' : 's'}\n` + violations.map((v) => '  - ' + v.message).join('\n') + '\n\n' + formatReport(rep, options),
+  ) as Error & { report: TrackerReport; violations: Violation[] };
+  err.report = rep;
+  err.violations = violations;
+  return err;
+}
+
 function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? '' : 's'}`;
 }

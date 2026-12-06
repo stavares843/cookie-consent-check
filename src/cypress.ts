@@ -8,22 +8,8 @@ interface CyWatch {
   vendors?: vendors.Vendor[];
   requests: report.RawRequest[];
   choice: report.Choice | null;
-  cookiesAtChoice: report.RawCookie[] | null;
-  storageAtChoice: report.RawStorage[] | null;
+  atChoice: { cookies: report.RawCookie[]; storage: report.RawStorage[] } | null;
   cmp: cmp.CmpName | null;
-}
-
-function storageOf(win: Window): { key: string; area: 'localStorage' | 'sessionStorage' }[] {
-  const out: { key: string; area: 'localStorage' | 'sessionStorage' }[] = [];
-  for (const area of ['localStorage', 'sessionStorage'] as const) {
-    try {
-      const s = win[area];
-      for (let i = 0; i < s.length; i++) out.push({ key: s.key(i) as string, area });
-    } catch {
-      // Storage can be disabled or blocked for opaque origins.
-    }
-  }
-  return out;
 }
 
 function hostPattern(list: vendors.Vendor[]): RegExp {
@@ -69,7 +55,7 @@ namespace cookieConsentCypress {
 
     Cy.Commands.add('watchTrackers', (options?: WatchOptions) => {
       const o = options || {};
-      const state: CyWatch = { start: Date.now(), vendors: o.vendors, requests: [], choice: null, cookiesAtChoice: null, storageAtChoice: null, cmp: null };
+      const state: CyWatch = { start: Date.now(), vendors: o.vendors, requests: [], choice: null, atChoice: null, cmp: null };
       w = state;
       const list = o.vendors || vendors.DEFAULT_VENDORS;
       cy.intercept({ hostname: hostPattern(list) }, (req) => {
@@ -116,8 +102,7 @@ namespace cookieConsentCypress {
         return cy.getAllCookies({ log: false }).then((cookies) =>
           cy.window({ log: false }).then(async (win) => {
             if (state.choice) throw new Error('cookie-consent-check: a consent choice was already made in this test');
-            state.cookiesAtChoice = cookies.map((c) => ({ name: c.name, domain: c.domain, phase: 'before' as const }));
-            state.storageAtChoice = storageOf(win).map((s) => ({ ...s, phase: 'before' as const }));
+            state.atChoice = report.splitAtChoice(null, { cookies: cookies.map((c) => ({ name: c.name, domain: c.domain })), storage: report.readStorage(win) });
             state.choice = { action, cmp: cmpName, at: Date.now() - state.start, ...(services ? { services } : {}) };
             Cy.log({ name: 'consent', message: `${cmpName} ${action}${services ? ' ' + services.join(', ') : ''}` });
             await cmp.cmpCall({ op: action, cmp: cmpName, services }, win);
@@ -132,21 +117,8 @@ namespace cookieConsentCypress {
       if (settle) cy.wait(settle, { log: false });
       return cy.getAllCookies({ log: false }).then((all) =>
         cy.window({ log: false }).then((win) => {
-          const key = (c: { name: string; domain: string }) => c.name + '\u0000' + c.domain;
-          const skey = (s: { key: string; area: string }) => s.area + '\u0000' + s.key;
-          const nowCookies = all.map((c) => ({ name: c.name, domain: c.domain }));
-          const nowStorage = storageOf(win);
-          let cookies: report.RawCookie[];
-          let storage: report.RawStorage[];
-          if (state.cookiesAtChoice && state.storageAtChoice) {
-            const seenC = new Set(state.cookiesAtChoice.map(key));
-            const seenS = new Set(state.storageAtChoice.map(skey));
-            cookies = state.cookiesAtChoice.concat(nowCookies.filter((c) => !seenC.has(key(c))).map((c) => ({ ...c, phase: 'after' as const })));
-            storage = state.storageAtChoice.concat(nowStorage.filter((s) => !seenS.has(skey(s))).map((s) => ({ ...s, phase: 'after' as const })));
-          } else {
-            cookies = nowCookies.map((c) => ({ ...c, phase: 'before' as const }));
-            storage = nowStorage.map((s) => ({ ...s, phase: 'before' as const }));
-          }
+          const now = { cookies: all.map((c) => ({ name: c.name, domain: c.domain })), storage: report.readStorage(win) };
+          const { cookies, storage } = report.splitAtChoice(state.atChoice, now);
           return report.buildReport({ url: win.location.href, choice: state.choice, requests: state.requests.slice(), cookies, storage }, state.vendors);
         }),
       );
@@ -157,14 +129,7 @@ namespace cookieConsentCypress {
       return cy.trackerReport({ settle: o.settle }).then((rep) => {
         const violations = report.findViolations(rep, o);
         Cy.log({ name: 'expectNoTrackers', message: violations.length ? violations.length + ' violation(s)' : 'ok' });
-        if (violations.length) {
-          throw new Error(
-            `cookie-consent-check: ${violations.length} consent violation${violations.length === 1 ? '' : 's'}\n` +
-              violations.map((v) => '  - ' + v.message).join('\n') +
-              '\n\n' +
-              report.formatReport(rep, o),
-          );
-        }
+        if (violations.length) throw report.violationError(rep, violations, o);
         return rep;
       });
     });

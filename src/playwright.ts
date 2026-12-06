@@ -10,25 +10,11 @@ interface Watch {
   lastRequest: number;
   requests: report.RawRequest[];
   choice: report.Choice | null;
-  cookiesAtChoice: report.RawCookie[] | null;
-  storageAtChoice: report.RawStorage[] | null;
+  atChoice: { cookies: report.RawCookie[]; storage: report.RawStorage[] } | null;
   record(url: string, method: string, resourceType: string): void;
 }
 
 const watches = new WeakMap<Page, Watch>();
-
-function readStorage(): { key: string; area: 'localStorage' | 'sessionStorage' }[] {
-  const out: { key: string; area: 'localStorage' | 'sessionStorage' }[] = [];
-  for (const area of ['localStorage', 'sessionStorage'] as const) {
-    try {
-      const s = window[area];
-      for (let i = 0; i < s.length; i++) out.push({ key: s.key(i) as string, area });
-    } catch {
-      // Storage can be disabled or blocked for opaque origins.
-    }
-  }
-  return out;
-}
 
 function readResourceTiming(): { url: string; resourceType: string; time: number }[] {
   return performance.getEntriesByType('resource').map((e) => ({
@@ -44,7 +30,7 @@ async function snapshotCookies(page: Page): Promise<{ name: string; domain: stri
 
 async function snapshotStorage(page: Page): Promise<{ key: string; area: 'localStorage' | 'sessionStorage' }[]> {
   try {
-    return await page.evaluate(readStorage);
+    return await page.evaluate(report.readStorage, undefined);
   } catch {
     return [];
   }
@@ -101,8 +87,7 @@ namespace cookieConsentPlaywright {
       lastRequest: Date.now(),
       requests: [],
       choice: null,
-      cookiesAtChoice: null,
-      storageAtChoice: null,
+      atChoice: null,
       record(url, method, resourceType) {
         w.lastRequest = Date.now();
         w.requests.push({ url, method, resourceType, time: Date.now() - w.start, phase: w.choice ? 'after' : 'before' });
@@ -125,8 +110,7 @@ namespace cookieConsentPlaywright {
     if (w.choice) throw new Error('cookie-consent-check: a consent choice was already made on this page; use a fresh page per scenario');
     const cookies = await snapshotCookies(page);
     const storage = await snapshotStorage(page);
-    w.cookiesAtChoice = cookies.map((c) => ({ ...c, phase: 'before' as const }));
-    w.storageAtChoice = storage.map((s) => ({ ...s, phase: 'before' as const }));
+    w.atChoice = report.splitAtChoice(null, { cookies, storage });
     w.choice = { ...choice, at: Date.now() - w.start };
   }
 
@@ -140,8 +124,6 @@ namespace cookieConsentPlaywright {
       const until = began + 5000;
       while ((Date.now() - began < settle || (w && Date.now() - w.lastRequest < settle)) && Date.now() < until) await sleep(50);
     }
-    const key = (c: { name: string; domain: string }) => c.name + '\u0000' + c.domain;
-    const skey = (s: { key: string; area: string }) => s.area + '\u0000' + s.key;
     const nowCookies = await snapshotCookies(page);
     const nowStorage = await snapshotStorage(page);
     let requests: report.RawRequest[];
@@ -151,17 +133,7 @@ namespace cookieConsentPlaywright {
       const entries = await page.evaluate(readResourceTiming).catch(() => []);
       requests = entries.map((e) => ({ ...e, method: 'GET', phase: 'before' as const }));
     }
-    let cookies: report.RawCookie[];
-    let storage: report.RawStorage[];
-    if (w && w.cookiesAtChoice && w.storageAtChoice) {
-      const seenC = new Set(w.cookiesAtChoice.map(key));
-      const seenS = new Set(w.storageAtChoice.map(skey));
-      cookies = w.cookiesAtChoice.concat(nowCookies.filter((c) => !seenC.has(key(c))).map((c) => ({ ...c, phase: 'after' as const })));
-      storage = w.storageAtChoice.concat(nowStorage.filter((s) => !seenS.has(skey(s))).map((s) => ({ ...s, phase: 'after' as const })));
-    } else {
-      cookies = nowCookies.map((c) => ({ ...c, phase: 'before' as const }));
-      storage = nowStorage.map((s) => ({ ...s, phase: 'before' as const }));
-    }
+    const { cookies, storage } = report.splitAtChoice(w ? w.atChoice : null, { cookies: nowCookies, storage: nowStorage });
     return report.buildReport({ url: page.url(), choice: w ? w.choice : null, requests, cookies, storage }, options.vendors);
   }
 
@@ -169,18 +141,7 @@ namespace cookieConsentPlaywright {
   export async function expectNoTrackers(page: Page, options: ExpectOptions = {}): Promise<report.TrackerReport> {
     const rep = await trackerReport(page, options);
     const violations = report.findViolations(rep, options);
-    if (violations.length) {
-      const n = violations.length;
-      const err = new Error(
-        `cookie-consent-check: ${n} consent violation${n === 1 ? '' : 's'}\n` +
-          violations.map((v) => '  - ' + v.message).join('\n') +
-          '\n\n' +
-          report.formatReport(rep, options),
-      ) as Error & { report: report.TrackerReport; violations: report.Violation[] };
-      err.report = rep;
-      err.violations = violations;
-      throw err;
-    }
+    if (violations.length) throw report.violationError(rep, violations, options);
     return rep;
   }
 
