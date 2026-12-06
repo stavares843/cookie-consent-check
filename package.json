@@ -1,0 +1,98 @@
+{
+  "name": "cookie-consent-check",
+  "version": "0.1.0",
+  "description": "Playwright and Cypress helpers that prove cookie consent works: no trackers before a choice, none after deny-all, only the allowed vendors after accepting. Drives Usercentrics, OneTrust, Cookiebot and IAB TCF v2 through their JavaScript APIs",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "cookie-consent-check": "bin/cookie-consent-check.js"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./playwright": {
+      "import": {
+        "types": "./dist/playwright.d.mts",
+        "default": "./dist/playwright.mjs"
+      },
+      "require": {
+        "types": "./dist/playwright.d.ts",
+        "default": "./dist/playwright.js"
+      }
+    },
+    "./cypress": {
+      "import": {
+        "types": "./dist/cypress.d.mts",
+        "default": "./dist/cypress.mjs"
+      },
+      "require": {
+        "types": "./dist/cypress.d.ts",
+        "default": "./dist/cypress.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "playwright",
+    "cypress",
+    "testing",
+    "e2e",
+    "cookie-consent",
+    "gdpr",
+    "eprivacy",
+    "cmp",
+    "tcf",
+    "trackers",
+    "privacy"
+  ],
+  "license": "MIT",
+  "author": "Sara Tavares",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stavares843/cookie-consent-check.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prebuild": "node scripts/clean.js",
+    "build": "tsc -p tsconfig.build.json",
+    "pretest": "npm run build",
+    "test": "playwright test",
+    "pretest:cypress": "npm run build",
+    "test:cypress": "node test/cypress/run.js",
+    "site": "node test/site/server.js",
+    "prepublishOnly": "npm test"
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.40.0",
+    "cypress": ">=12.15.0"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    },
+    "cypress": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "cypress": "^16.4.0",
+    "typescript": "^6.0.3"
+  }
+}
