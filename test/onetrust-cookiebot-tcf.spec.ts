@@ -20,6 +20,14 @@ test.describe('OneTrust', () => {
     expect(await consent.state()).toMatchObject({ activeGroups: ',C0001,C0002,' });
   });
 
+  test('accepting one category turns off the ones that were already on', async ({ page, consent }) => {
+    await page.addInitScript(() => ((window as unknown as { OT_ACTIVE: string[] }).OT_ACTIVE = ['C0001', 'C0004']));
+    await page.goto('/onetrust');
+    await consent.accept('C0002');
+    await consent.expectNoTrackers({ allow: [...GA, 'microsoft-clarity'] });
+    expect(await consent.state()).toMatchObject({ activeGroups: ',C0001,C0002,' });
+  });
+
   test('allow all loads the targeting vendors too', async ({ page, consent }) => {
     await page.goto('/onetrust');
     await consent.acceptAll();

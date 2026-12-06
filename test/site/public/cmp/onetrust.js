@@ -1,7 +1,8 @@
 // A stand-in for the OneTrust Web CMP API: AllowAll, RejectAll, UpdateConsent and OnetrustActiveGroups.
 (function () {
   const categories = window.OT_CATEGORIES || ['C0001', 'C0002', 'C0003', 'C0004'];
-  const active = new Set(['C0001']);
+  // OT_ACTIVE: groups already on before any choice, as an implied-consent region has them.
+  const active = new Set(window.OT_ACTIVE || ['C0001']);
   const listeners = [];
   let closed = false;
 
@@ -14,7 +15,7 @@
     if (typeof window.OptanonWrapper === 'function') window.OptanonWrapper();
   }
 
-  window.OnetrustActiveGroups = ',C0001,';
+  window.OnetrustActiveGroups = ',' + [...active].join(',') + ',';
   setTimeout(() => {
     window.OneTrust = {
       AllowAll() {
