@@ -49,6 +49,15 @@ test.describe('Usercentrics V3 (__ucCmp)', () => {
     expect(ids(report, 'after')).toEqual(['meta-pixel']);
   });
 
+  test('without getServicesBaseInfo, services come from getConsentDetails', async ({ page, consent }) => {
+    await page.goto('/uc-v3');
+    await consent.waitForCmp();
+    await page.evaluate(() => delete (window as unknown as { __ucCmp: { getServicesBaseInfo?: unknown } }).__ucCmp.getServicesBaseInfo);
+    await consent.accept('Hotjar');
+    const report = await consent.expectNoTrackers({ allow: ['hotjar'], require: ['hotjar'] });
+    expect(ids(report, 'after')).toEqual(['hotjar']);
+  });
+
   test('an unknown service names the known ones', async ({ page, consent }) => {
     await page.goto('/uc-v3');
     await expect(consent.accept('Matomo')).rejects.toThrow(/no usercentrics service "Matomo"; known: Google Analytics \(svc-ga\), Hotjar \(svc-hotjar\), Meta Pixel \(svc-meta\)/);

@@ -52,7 +52,13 @@ export async function cmpCall(args: CmpCallArgs, win?: Window): Promise<unknown>
     if (args.op === 'acceptAll') await uc.acceptAllConsents();
     else if (args.op === 'denyAll') await uc.denyAllConsents();
     else if (args.op === 'accept') {
-      const base: any[] = await uc.getServicesBaseInfo();
+      let base: any[];
+      if (typeof uc.getServicesBaseInfo === 'function') base = await uc.getServicesBaseInfo();
+      else {
+        // The migration guide lists getServicesBaseInfo as removed; fall back to the consent details' services map.
+        const details = (await uc.getConsentDetails()) || {};
+        base = Object.keys(details.services || {}).map((id) => ({ id, name: details.services[id].name }));
+      }
       const ids = services.map((s) => pick(base, s).id);
       await uc.denyAllConsents();
       await uc.updateServicesConsents(ids.map((id) => ({ id, consent: true })));
