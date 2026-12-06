@@ -1,0 +1,12 @@
+<!doctype html>
+<title>Usercentrics V3, Segment id before consent</title>
+<script src="/cmp/gate.js"></script>
+<script>
+  window.UC_SERVICES = [{ id: 'svc-segment', name: 'Segment', category: 'marketing' }];
+</script>
+<script src="/cmp/usercentrics-v3.js"></script>
+<script>
+  // The bug: first-party code writes the analytics id before any choice, with no request at all.
+  localStorage.setItem('ajs_anonymous_id', '"0000-1111"');
+</script>
+<h1>A shop that pre-seeds an analytics id</h1>

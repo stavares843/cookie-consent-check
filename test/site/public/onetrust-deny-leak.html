@@ -1,0 +1,17 @@
+<!doctype html>
+<title>OneTrust, Meta Pixel on any choice</title>
+<script src="/cmp/gate.js"></script>
+<script>
+  // The bug: the pixel loads once the banner is closed, whatever was chosen.
+  function OptanonWrapper() {
+    if (window.OneTrust && OneTrust.IsAlertBoxClosed() && !window.pixelLoaded) {
+      window.pixelLoaded = true;
+      const s = document.createElement('script');
+      s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.head.appendChild(s);
+    }
+  }
+</script>
+<script src="/cmp/onetrust.js"></script>
+<script type="text/plain" data-consent="C0002" data-src="https://www.googletagmanager.com/gtag/js?id=G-TEST"></script>
+<h1>A shop whose pixel ignores the choice</h1>

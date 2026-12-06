@@ -1,0 +1,14 @@
+<!doctype html>
+<title>Usercentrics V3, GA loaded before consent</title>
+<script src="/cmp/gate.js"></script>
+<script>
+  window.UC_SERVICES = [
+    { id: 'svc-ga', name: 'Google Analytics', category: 'marketing' },
+    { id: 'svc-meta', name: 'Meta Pixel', category: 'marketing' },
+  ];
+</script>
+<script src="/cmp/usercentrics-v3.js"></script>
+<!-- The bug: the Google tag is a plain script, outside the consent gate. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST"></script>
+<script type="text/plain" data-consent="svc-meta" data-src="https://connect.facebook.net/en_US/fbevents.js"></script>
+<h1>A shop that fires GA on load</h1>

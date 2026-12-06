@@ -1,0 +1,14 @@
+<!doctype html>
+<title>Usercentrics V3, Hotjar on the GA consent</title>
+<script src="/cmp/gate.js"></script>
+<script>
+  window.UC_SERVICES = [
+    { id: 'svc-ga', name: 'Google Analytics', category: 'marketing' },
+    { id: 'svc-hotjar', name: 'Hotjar', category: 'marketing' },
+  ];
+</script>
+<script src="/cmp/usercentrics-v3.js"></script>
+<script type="text/plain" data-consent="svc-ga" data-src="https://www.googletagmanager.com/gtag/js?id=G-TEST"></script>
+<!-- The bug: Hotjar is gated on the Google Analytics service id. -->
+<script type="text/plain" data-consent="svc-ga" data-src="https://static.hotjar.com/c/hotjar-1.js?sv=6"></script>
+<h1>A shop with a mis-tagged Hotjar</h1>
