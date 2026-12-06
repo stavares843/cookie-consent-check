@@ -119,6 +119,11 @@ test.describe('detection', () => {
     await expect(consent.waitForCmp({ timeout: 300 })).rejects.toThrow('no CMP API ready after 300ms (none found on the page)');
   });
 
+  test('accept() with no services rejects, like every other failure', async ({ consent }) => {
+    const result = consent.accept();
+    await expect(result).rejects.toThrow('accept() needs at least one service');
+  });
+
   test('a CMP whose readiness never settles still times out', async ({ page, consent }) => {
     await page.goto('/uc-v3-never-ready');
     await expect(consent.waitForCmp({ timeout: 300 })).rejects.toThrow('no CMP API ready after 300ms (present but not ready: usercentrics)');

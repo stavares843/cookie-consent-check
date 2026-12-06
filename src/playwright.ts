@@ -235,7 +235,7 @@ namespace cookieConsentPlaywright {
     }
 
     /** Consents to these services and nothing else; what a service is depends on the CMP (see the README). */
-    accept(...services: string[]): Promise<void> {
+    async accept(...services: string[]): Promise<void> {
       if (!services.length) throw new Error('cookie-consent-check: accept() needs at least one service');
       return this.choose('accept', services);
     }
