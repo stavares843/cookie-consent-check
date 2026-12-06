@@ -270,7 +270,7 @@ only at sites you are allowed to test.
 The bundled list (`DEFAULT_VENDORS`) was written for this package from the
 vendors' public documentation of their tags and cookies. It is part of this
 package and under the same MIT licence. Hosts match the host and all its
-subdomains; an entry with a path (`facebook.com/tr`) also needs the path to
+subdomains, written with or without a trailing dot; an entry with a path (`facebook.com/tr`) also needs the path to
 start with it. Cookie and storage names use `*` as a wildcard. First-party
 cookies are listed; third-party cookies set on a vendor's own domain show up
 through the request to that domain.

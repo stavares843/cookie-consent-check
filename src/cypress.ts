@@ -30,7 +30,7 @@ function hostPattern(list: vendors.Vendor[]): RegExp {
   const hosts = new Set<string>();
   for (const v of list) for (const h of v.hosts) hosts.add(h.split('/')[0].toLowerCase());
   const alt = [...hosts].map((h) => h.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('|');
-  return new RegExp('(^|\\.)(' + alt + ')$');
+  return new RegExp('(^|\\.)(' + alt + ')\\.*$');
 }
 
 // A namespace compiles to a plain `module.exports` object, so CommonJS and bundler consumers see no `__esModule` flag.

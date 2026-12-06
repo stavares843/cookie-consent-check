@@ -228,7 +228,8 @@ export function vendorForUrl(url: string, vendors: Vendor[] = DEFAULT_VENDORS): 
     return null;
   }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
-  const host = u.hostname.toLowerCase();
+  // `www.google-analytics.com.` is the same host to DNS and the browser.
+  const host = u.hostname.toLowerCase().replace(/\.+$/, '');
   let best: Vendor | null = null;
   let bestLen = -1;
   // The longest pattern wins, so `google.com/pagead` beats a shorter host entry.

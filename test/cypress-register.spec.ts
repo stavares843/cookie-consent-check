@@ -40,6 +40,7 @@ test('watchTrackers intercepts only tracker hosts and records them by phase', ()
   try {
     Cy.commands.watchTrackers({ stub: true });
     expect(matcher!.hostname.test('region1.google-analytics.com')).toBe(true);
+    expect(matcher!.hostname.test('region1.google-analytics.com.')).toBe(true);
     expect(matcher!.hostname.test('www.facebook.com')).toBe(true);
     expect(matcher!.hostname.test('shop.test')).toBe(false);
     expect(matcher!.hostname.test('notgoogle-analytics.com')).toBe(false);

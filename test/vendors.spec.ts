@@ -21,6 +21,8 @@ test('request hosts match the host and its subdomains, not look-alikes', () => {
   expect(id(vendorForUrl('https://bat.bing.com/bat.js'))).toBe('microsoft-ads');
   expect(id(vendorForUrl('https://notgoogle-analytics.com/x'))).toBe(null);
   expect(id(vendorForUrl('https://google-analytics.com.evil.test/x'))).toBe(null);
+  expect(id(vendorForUrl('https://www.google-analytics.com./g/collect'))).toBe('google-analytics');
+  expect(id(vendorForUrl('https://www.facebook.com./tr?id=1'))).toBe('meta-pixel');
   expect(id(vendorForUrl('data:text/plain,google-analytics.com'))).toBe(null);
   expect(id(vendorForUrl('not a url'))).toBe(null);
 });
