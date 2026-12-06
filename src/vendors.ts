@@ -54,7 +54,7 @@ export const DEFAULT_VENDORS: Vendor[] = [
     id: 'meta-pixel',
     name: 'Meta Pixel',
     category: 'advertising',
-    hosts: ['connect.facebook.net', 'facebook.com/tr', 'www.facebook.com/tr'],
+    hosts: ['connect.facebook.net', 'facebook.com/tr'],
     cookies: ['_fbp', '_fbc'],
   },
   {
@@ -96,7 +96,7 @@ export const DEFAULT_VENDORS: Vendor[] = [
     id: 'reddit-pixel',
     name: 'Reddit Pixel',
     category: 'advertising',
-    hosts: ['redditstatic.com/ads', 'www.redditstatic.com/ads', 'alb.reddit.com', 'pixel-config.reddit.com'],
+    hosts: ['redditstatic.com/ads', 'alb.reddit.com', 'pixel-config.reddit.com'],
     cookies: ['_rdt_uuid', '_rdt_cid'],
   },
   {
@@ -195,7 +195,7 @@ export const DEFAULT_VENDORS: Vendor[] = [
     id: 'hubspot',
     name: 'HubSpot',
     category: 'marketing-automation',
-    hosts: ['hs-scripts.com', 'hs-analytics.net', 'hs-banner.com', 'hscollectedforms.net', 'track.hubspot.com'],
+    hosts: ['hs-scripts.com', 'hs-analytics.net', 'hscollectedforms.net', 'track.hubspot.com'],
     cookies: ['__hstc', '__hssc', '__hssrc', 'hubspotutk'],
   },
   {
