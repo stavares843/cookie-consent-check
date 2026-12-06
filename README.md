@@ -265,7 +265,10 @@ npx cookie-consent-check http://localhost:3000/ --accept "Google Analytics"
 
 Runs each scenario in a fresh Chromium context (no choice, deny all, accept
 all, and one per `--accept`) and prints the report of each. It exits 1 when a
-tracker was active before a choice or after deny all. `--cmp`, `--timeout`,
+tracker was active before a choice or after deny all, or when a scenario could
+not run (no CMP found, say), and 2 on a bad argument: an unknown option, a URL
+that is not http(s), an unknown `--cmp` or a `--timeout` that is not a whole
+number of milliseconds. `--cmp`, `--timeout`,
 `--stub-trackers`, `--offline` and `--json` are also available; `--help`
 lists them. It needs `@playwright/test` and its Chromium installed. Point it
 only at sites you are allowed to test.

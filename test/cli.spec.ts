@@ -5,10 +5,11 @@ import { execFile } from 'node:child_process';
 
 const BIN = path.join(__dirname, '..', 'bin', 'cookie-consent-check.js');
 
-function run(args: string[]): Promise<{ code: number; stdout: string }> {
+function run(args: string[], timeout = 60000): Promise<{ code: number | string; stdout: string; stderr: string }> {
   return new Promise((resolve) => {
-    execFile(process.execPath, [BIN, ...args], { encoding: 'utf8', timeout: 60000 }, (err, stdout) => {
-      resolve({ code: err ? Number((err as { code?: number }).code ?? 1) : 0, stdout });
+    execFile(process.execPath, [BIN, ...args], { encoding: 'utf8', timeout }, (err, stdout, stderr) => {
+      const e = err as { code?: number; signal?: string } | null;
+      resolve({ code: e ? (e.signal ?? Number(e.code ?? 1)) : 0, stdout, stderr });
     });
   });
 }
@@ -42,5 +43,26 @@ test('--json prints the structured reports', async ({ baseURL }) => {
 test('usage on a missing URL', async () => {
   const { code, stdout } = await run([]);
   expect(stdout).toContain('Usage: cookie-consent-check <url>');
+  expect(code).toBe(2);
+});
+
+const BAD_ARGUMENTS: [string[], string][] = [
+  [['--timeout', 'abc'], '--timeout must be a whole number of milliseconds, not "abc"'],
+  [['--cmp', 'quantcast'], '--cmp must be auto or one of usercentrics, onetrust, cookiebot, tcf, not "quantcast"'],
+];
+
+for (const [args, message] of BAD_ARGUMENTS) {
+  test(`a bad argument exits 2 at once: ${args.join(' ')}`, async ({ baseURL }) => {
+    const { code, stderr } = await run([`${baseURL}/`, '--offline', ...args], 10000);
+    expect(stderr).toContain(message);
+    expect(stderr).toContain('Usage: cookie-consent-check <url>');
+    expect(stderr).not.toMatch(/\n\s+at /);
+    expect(code).toBe(2);
+  });
+}
+
+test('a URL that is not http(s) exits 2 at once', async () => {
+  const { code, stderr } = await run(['not-a-url', '--offline'], 10000);
+  expect(stderr).toContain('not an http(s) URL: not-a-url');
   expect(code).toBe(2);
 });

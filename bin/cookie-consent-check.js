@@ -8,7 +8,8 @@ const USAGE = `Usage: cookie-consent-check <url> [options]
 
 Runs three scenarios, each in a fresh browser context: no choice, deny all,
 accept all, plus one per --accept. Exits 1 when a tracker was active before
-the choice or after deny all.
+the choice or after deny all, or a scenario could not run (no CMP found, say),
+and 2 on a bad argument.
 
 Options:
   --cmp <name>       auto (default), usercentrics, onetrust, cookiebot or tcf
@@ -18,6 +19,19 @@ Options:
   --offline          stub trackers and abort every other request not to localhost
   --json             print the reports as JSON
   -h, --help         show this help`;
+
+function isHttpUrl(s) {
+  try {
+    return ['http:', 'https:'].includes(new URL(s).protocol);
+  } catch {
+    return false;
+  }
+}
+
+function usageError(message) {
+  console.error(`cookie-consent-check: ${message}\n\n${USAGE}`);
+  return 2;
+}
 
 async function main() {
   const { values, positionals } = parseArgs({
@@ -37,6 +51,10 @@ async function main() {
     return values.help ? 0 : 2;
   }
   const url = positionals[0];
+  const { CMP_NAMES } = require('../dist/index');
+  if (!isHttpUrl(url)) return usageError(`not an http(s) URL: ${url}`);
+  if (values.cmp !== 'auto' && !CMP_NAMES.includes(values.cmp)) return usageError(`--cmp must be auto or one of ${CMP_NAMES.join(', ')}, not "${values.cmp}"`);
+  if (!/^\d+$/.test(values.timeout)) return usageError(`--timeout must be a whole number of milliseconds, not "${values.timeout}"`);
   const { chromium } = require('@playwright/test');
   const { createConsent, stubTrackers, findViolations, formatReport } = require('../dist/playwright');
   const options = { cmp: values.cmp, timeout: Number(values.timeout) };
