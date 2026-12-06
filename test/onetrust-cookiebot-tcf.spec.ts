@@ -96,6 +96,12 @@ test.describe('IAB TCF v2 (__tcfapi) with your own actions', () => {
     expect(report.choice).toMatchObject({ cmp: 'tcf', action: 'acceptAll' });
   });
 
+  test('a CMP that never reports the choice fails after the timeout', async ({ page, consent }) => {
+    await page.goto('/tcf-silent');
+    consent.options.timeout = 300;
+    await expect(consent.denyAll()).rejects.toThrow('the TCF API never reported useractioncomplete after the consent action');
+  });
+
   test('accept() with no action given explains that TCF cannot set consent', async ({ page, consent }) => {
     await page.goto('/tcf');
     await expect(consent.accept('1')).rejects.toThrow(/IAB TCF v2 API has no command to set consent/);

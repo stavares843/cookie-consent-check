@@ -166,7 +166,7 @@ V3 is Usercentrics' current Web CMP; when both globals exist, V3 is used.
 The TCF CMP API is for reading consent: it has no command to set it. With
 `cmp: 'tcf'` (or a TCF-only CMP found by `auto`), give `actions` that make the
 choice in the UI; after each, the fixture waits until `__tcfapi` reports
-`eventStatus: 'useractioncomplete'`.
+`eventStatus: 'useractioncomplete'`, and fails after `timeout` when it does not.
 
 ```ts
 test.use({

@@ -1,0 +1,8 @@
+<!doctype html>
+<title>IAB TCF v2 CMP that answers ping but never reports TC data</title>
+<script>
+  window.__tcfapi = function (command, version, callback) {
+    if (command === 'ping') callback({ gdprApplies: true, cmpLoaded: true, cmpStatus: 'loaded', apiVersion: '2.2' });
+  };
+</script>
+<button id="tcf-reject">Reject all</button>

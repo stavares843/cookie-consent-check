@@ -266,7 +266,7 @@ namespace cookieConsentPlaywright {
     private async waitForTcfChoice(): Promise<void> {
       const until = Date.now() + (this.options.timeout ?? 10000);
       while (Date.now() < until) {
-        const s = (await call(this.page, { op: 'state', cmp: 'tcf' })) as { eventStatus?: string };
+        const s = (await cmp.within(call(this.page, { op: 'state', cmp: 'tcf' }), until - Date.now(), null)) as { eventStatus?: string } | null;
         if (s && s.eventStatus === 'useractioncomplete') return;
         await sleep(100);
       }
