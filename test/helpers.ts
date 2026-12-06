@@ -40,7 +40,7 @@ export const test = base.extend<{ fakeTrackers: void }>({
   ],
 });
 
-export { expect } from '@playwright/test';
+export { expect } from 'cookie-consent-check/playwright';
 
 /** The vendor ids in a report, before and after the choice. */
 export function ids(report: { vendors: { id: string; before: Hits; after: Hits }[] }, phase: 'before' | 'after'): string[] {

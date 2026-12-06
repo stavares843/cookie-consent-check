@@ -14,6 +14,7 @@ export const {
   withVendors,
   formatReport,
   findViolations,
+  expect,
   cmpCall,
 } = cjs;
 export type {

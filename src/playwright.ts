@@ -326,6 +326,8 @@ namespace cookieConsentPlaywright {
   export const formatReport = report.formatReport;
   export const findViolations = report.findViolations;
   export const cmpCall = cmp.cmpCall;
+  /** `expect` from `@playwright/test`, so one import gives both. */
+  export const expect = (require('@playwright/test') as typeof import('@playwright/test')).expect;
 }
 
 export = cookieConsentPlaywright;

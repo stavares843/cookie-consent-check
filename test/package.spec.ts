@@ -11,7 +11,7 @@ test('CommonJS subpaths', () => {
     ['CMP_NAMES', 'DEFAULT_VENDORS', 'buildReport', 'cmpCall', 'findViolations', 'formatReport', 'vendorForCookie', 'vendorForStorageKey', 'vendorForUrl', 'withVendors'].sort(),
   );
   expect(core.__esModule).toBeUndefined();
-  for (const name of ['test', 'withConsent', 'createConsent', 'Consent', 'watchTrackers', 'markChoice', 'trackerReport', 'expectNoTrackers', 'stubTrackers']) {
+  for (const name of ['test', 'expect', 'withConsent', 'createConsent', 'Consent', 'watchTrackers', 'markChoice', 'trackerReport', 'expectNoTrackers', 'stubTrackers']) {
     expect(pw[name], name).toBeDefined();
   }
   expect(typeof cy.registerConsentCommands).toBe('function');
