@@ -414,6 +414,13 @@ ESM and CommonJS consumers under `module` `node16` and `nodenext`, and the
 Cypress smoke spec against the command declarations, without the Cypress
 binary.
 
+## Related tools
+
+- [ga4-event-lint](https://github.com/stavares843/ga4-event-lint): check GA4 and Firebase events against Google's limits
+- [layout-guards](https://github.com/stavares843/layout-guards): catch broken mobile and responsive layouts
+- [inbox-otp](https://github.com/stavares843/inbox-otp): wait for the sign-in email and pull out the code or link
+- [playwright-cross-tab](https://github.com/stavares843/playwright-cross-tab): act in one tab, check the other tabs update
+
 ## License
 
 MIT
