@@ -1,6 +1,6 @@
 {
   "name": "cookie-consent-check",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Playwright and Cypress helpers that prove cookie consent works: no trackers before a choice, none after deny-all, only the allowed vendors after accepting. Drives Usercentrics, OneTrust, Cookiebot and IAB TCF v2 through their JavaScript APIs",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
